@@ -4,8 +4,40 @@ import { useMusic } from "../hooks/useMusic"
 
 const MusicPlayer = () => {
 
-    const {currentTrack,currentTime,setCurrentTime,formatTime, duration, setDuration}=useMusic();
+    const {currentTrack,
+        currentTime,
+        setCurrentTime,
+        formatTime,
+         duration,
+          setDuration,
+          nextTrack,
+          previousTrack,
+          isPlaying,
+          play,
+          pause
+        }=useMusic();
+
     const audioRef = useRef<HTMLAudioElement |null>(null);
+
+    const handleTimeChange = (event:React.ChangeEvent<HTMLInputElement>)=>{
+        const audio = audioRef.current;
+        if(!audio) return;
+        const newTime = parseFloat(event.target.value);
+        audio.currentTime= newTime;
+        setCurrentTime(newTime)
+
+    };
+
+    useEffect(()=>{
+        const audio = audioRef.current;
+
+        if (!audio) return;
+        if (isPlaying){
+            audio.play().catch((err)=>console.error(err))
+        }else {
+            audio.pause()
+        }
+    },[isPlaying])
 
     useEffect(()=>{
         const audio = audioRef.current;
@@ -16,17 +48,22 @@ const MusicPlayer = () => {
         }
 
         const handleTimeUpdate = () =>{
-
+            setCurrentTime(audio.currentTime);
         }
 
         const handleEnded = () =>{
-
+            nextTrack();
         }
 
         audio.addEventListener("loadedmetadata",handleLoadedMetadata);
+        audio.addEventListener("timeupdate",handleTimeUpdate)
+        audio.addEventListener("ended",handleEnded)
 
         return ()=>{
             audio.removeEventListener("loadedmetadata",handleLoadedMetadata);
+            audio.removeEventListener("timeupdate",handleTimeUpdate);
+            audio.removeEventListener("ended",handleEnded);
+
         }
 
     },[setDuration, setCurrentTime, currentTrack])
@@ -48,15 +85,15 @@ const MusicPlayer = () => {
             <span className="time">{formatTime(currentTime)}</span>
             <input type="range" min="0" max={duration || 0} step="0.1" value={currentTime || 0}
             className="progress-bar" 
-            // style={{}}
+            onChange={handleTimeChange}
             />
             <span className="time">{formatTime(duration)}</span>
         </div>
 
         <div className="controls">
-            <button className="control-btn">⏮</button>
-            <button className="control-btn play-btn">⏸▶</button>
-            <button className="control-btn">⏭</button>            
+            <button className="control-btn" onClick={previousTrack} >⏮</button>
+            <button className="control-btn play-btn" onClick={()=> isPlaying ? pause() : play()} >{isPlaying ? "⏸" : "▶"}</button>
+            <button className="control-btn" onClick={nextTrack} >⏭</button>            
         </div>
 
     </div>

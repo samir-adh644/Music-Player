@@ -61,11 +61,34 @@ export const useMusic = () =>{
     const [currentTrackIndex,setCurrentTrackIndex]=useState<number>(0);
     const [currentTime,setCurrentTime]=useState<number>(0);
     const [duration,setDuration]=useState<number>(0);
+    const [isPlaying,setIsPlaying]=useState<boolean>(false)
 
     const handlePlaySong = (song:SongType,index:number)=>{
         setCurrentTrack(song);
         setCurrentTrackIndex(index);
     };
+
+    const nextTrack = ()=>{
+        setCurrentTrackIndex((prev)=>{
+            const nextIndex = (prev+1)%allSongs.length;
+            setCurrentTrack(allSongs[nextIndex])
+
+            return nextIndex;
+        });
+
+        setIsPlaying(false);
+        
+    }
+
+    const previousTrack = ()=>{
+                setCurrentTrackIndex((prev)=>{
+            const nextIndex = prev === 0? allSongs.length - 1 : prev -1;
+            setCurrentTrack(allSongs[nextIndex]);
+            // setCurrentTrackIndex(nextIndex);
+            return nextIndex;
+        });
+        setIsPlaying(false);
+    }
 
     const formatTime = (time:number)=>{
         if (isNaN(time) || time===undefined) return "0:00";
@@ -76,10 +99,22 @@ export const useMusic = () =>{
         return `${min}:${sec.toString().padStart(2,"0")}`;
     }
 
+    const play = ()=> setIsPlaying(true);
+
+    const pause = ()=> setIsPlaying(false)
+
 
 
     return { allSongs, handlePlaySong, currentTrackIndex, currentTrack,
          setCurrentTime,currentTime,formatTime,
-         duration,setDuration
+         duration,setDuration,
+         nextTrack,
+         previousTrack,
+         isPlaying,
+         play,
+         pause
         };
 }
+
+
+
