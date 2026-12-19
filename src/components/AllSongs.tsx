@@ -1,4 +1,6 @@
-import { useMusic } from "../hooks/useMusic"
+
+
+import { useMusic } from "../context/MusicContext";
 
 
 const AllSongs = () => {

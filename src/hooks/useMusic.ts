@@ -62,10 +62,12 @@ export const useMusic = () =>{
     const [currentTime,setCurrentTime]=useState<number>(0);
     const [duration,setDuration]=useState<number>(0);
     const [isPlaying,setIsPlaying]=useState<boolean>(false)
+    const [volume, setVolume] = useState<number>(1);
 
     const handlePlaySong = (song:SongType,index:number)=>{
         setCurrentTrack(song);
         setCurrentTrackIndex(index);
+        setIsPlaying(false);
     };
 
     const nextTrack = ()=>{
@@ -112,7 +114,9 @@ export const useMusic = () =>{
          previousTrack,
          isPlaying,
          play,
-         pause
+         pause,
+         volume,
+         setVolume
         };
 }
 
